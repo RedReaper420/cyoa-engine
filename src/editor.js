@@ -162,6 +162,8 @@ function graphEditor(project, t) {
   }
   const rows = new Map()
   const positions = new Map()
+  const baseFontSize = 16
+  const nodeWidth = 178
   let width = 590
   let height = 180
   for (const scene of project.nodes) {
@@ -180,7 +182,7 @@ function graphEditor(project, t) {
   const curves = edges.map(({ from, to, conditional }) => {
     const source = positions.get(from)
     const target = positions.get(to)
-    const x = source.x + 178
+    const x = source.x + nodeWidth
     const y = source.y + 32
     const endY = target.y + 32
     const path = from === to
@@ -190,15 +192,16 @@ function graphEditor(project, t) {
         : `M${x},${y} C${x + 32},${y - 74} ${target.x - 35},${endY - 74} ${target.x},${endY}`
     return `<path d="${path}" fill="none" stroke="currentColor" stroke-width="1.5" ${conditional ? 'stroke-dasharray="5 4"' : ''} marker-end="url(#edge-tip)"/>`
   }).join('')
-  return card(t('graphTitle'), `<div class="graph-scroll"><div class="graph-canvas" style="width:${width}px;height:${height}px">
-    <svg aria-hidden="true" width="${width}" height="${height}">
+  return card(t('graphTitle'), `<div class="graph-scroll"><div class="graph-canvas"
+    style="width:${width / baseFontSize}em;height:${height / baseFontSize}em;--node-width:${nodeWidth / baseFontSize}em">
+    <svg aria-hidden="true" viewBox="0 0 ${width} ${height}">
       <defs><marker id="edge-tip" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="currentColor" d="M0 0L8 4 0 8Z"/></marker></defs>
       ${curves}
     </svg>
     ${project.nodes.map(scene => {
       const { x, y } = positions.get(scene.id)
       const start = scene.id === project.start
-      return `<button class="graph-node${start ? ' start' : ''}" type="button" style="left:${x}px;top:${y}px"
+      return `<button class="graph-node${start ? ' start' : ''}" type="button" style="left:${x / baseFontSize}em;top:${y / baseFontSize}em"
         data-action="select-scene" data-id="${escape(scene.id)}" title="${escape(scene.title || t('scene'))}">
         <strong>${escape(scene.title || t('scene'))}</strong><small>${start ? t('start') : scene.choices.length ? '' : t('noExit')}</small>
       </button>`
