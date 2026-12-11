@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#131511">
+    <meta name="description" content="Create and play branching interactive stories in your browser.">
+    <title>CYOA Engine</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div id="app"><p class="loading">Loading CYOA Engine…</p></div>
+    <input id="project-file" type="file" accept=".cyoa,.json,application/json" hidden>
+    <input id="image-files" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden>
+    <p id="status" class="toast" role="status" hidden></p>
+    <noscript>CYOA Engine requires JavaScript.</noscript>
+  </body>
+</html>
