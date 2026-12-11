@@ -57,22 +57,34 @@ function changed() {
   saveTimer = setTimeout(saveSession, 200)
 }
 
-function render(focus = '') {
-  const historyScroll = app.querySelector('.history-list')?.scrollTop ?? 0
+function render(focus = '', preserveScroll = true) {
+  const editorPane = `.editor-workspace[data-view="${state.view}"]`
+  const scrollPositions = new Map()
+  if (preserveScroll) {
+    for (const selector of [editorPane, '.sidebar', '.history-list']) {
+      scrollPositions.set(selector, app.querySelector(selector)?.scrollTop ?? 0)
+    }
+  }
   document.documentElement.lang = state.lang
   document.title = (state.project.title || t('untitled')) + ' · CYOA Engine'
   app.innerHTML = header(state, t) + (state.mode === 'play' ? player(state, t) : editor(state, t))
   showSaveStatus()
+  for (const [selector, scrollTop] of scrollPositions) {
+    const pane = app.querySelector(selector)
+    if (pane) pane.scrollTop = scrollTop
+  }
   const active = app.querySelector('.visit.active')
   if (active && state.historyOpen) {
     const list = active.closest('.history-list')
-    list.scrollTop = historyScroll
     const view = list.getBoundingClientRect()
     const button = active.getBoundingClientRect()
     if (button.bottom > view.bottom) list.scrollTop += button.bottom - view.bottom
     else if (button.top < view.top) list.scrollTop += button.top - view.top
   }
-  if (focus) app.querySelector(focus)?.focus({ preventScroll: true })
+  if (focus) {
+    const element = app.querySelector(focus)
+    element?.focus({ preventScroll: !element.closest('.editor-workspace') })
+  }
 }
 
 function play() {
@@ -94,7 +106,7 @@ function install(project, mode, modified) {
   state.historyOpen = true
   state.modified = modified
   if (mode === 'play') play()
-  render()
+  render('', false)
   void saveSession()
 }
 

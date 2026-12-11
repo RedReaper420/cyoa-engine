@@ -28,7 +28,10 @@ function sceneCard(scene, assets, variables, values, t) {
 
 function actions(choices, ending, visit, t) {
   return `<section class="panel actions" aria-labelledby="actions-title">
-    <h2 class="section-label" id="actions-title">${t(choices.length ? 'choices' : ending ? 'ending' : 'noChoices')}</h2>
+    <div class="actions-heading">
+      <h2 class="section-label" id="actions-title">${t(choices.length ? 'choices' : ending ? 'ending' : 'noChoices')}</h2>
+      ${choices.length || visit.parent ? button('restart', '', 'restart', { title: t('restart'), kind: 'ghost' }) : ''}
+    </div>
     ${choices.length ? `<div class="choices">
       ${choices.map((choice, index) => `<button type="button" class="choice" data-action="choose" data-id="${escape(choice.id)}"
         ${index < 9 ? `aria-keyshortcuts="${index + 1}"` : ''}>
@@ -77,20 +80,14 @@ function history(run, scenes, open, t) {
 
 export function player(state, t) {
   const { project, run } = state
-  const title = escape(project.title || t('untitled'))
-  if (!run) return `<main class="workspace"><div class="heading"><h1>${title}</h1></div>
-    <p class="panel-note">${t('valueError')}</p>${button('editor', t('editProject'), 'editor')}</main>`
+  if (!run) return `<main class="workspace player-workspace"><p class="panel-note">${t('valueError')}</p></main>`
 
   const visit = currentVisit(run)
   const scenes = new Map(project.nodes.map(scene => [scene.id, scene]))
   const scene = scenes.get(visit.node)
   const assets = new Map(project.assets.map(asset => [asset.id, asset]))
   const choices = scene.choices.filter(choice => matches(choice.conditions, visit.values))
-  return `<main class="workspace">
-    <div class="heading player-heading">
-      <h1>${title}</h1>
-      ${button('restart', t('restart'), 'restart')}
-    </div>
+  return `<main class="workspace player-workspace">
     <div class="player-layout">
       <div class="story-column">
         ${sceneCard(scene, assets, project.variables, visit.values, t)}
@@ -102,9 +99,5 @@ export function player(state, t) {
         ${visit.parent ? `<div class="sidebar-actions">${button('rewind', t('back'), 'back', { data: visit.parent, kind: 'ghost' })}</div>` : ''}
       </aside>
     </div>
-    <footer class="workspace-footer">
-      <span class="foot-info">${icon('trail', 15)}${t('sceneTotal', { count: project.nodes.length })}</span>
-      ${button('editor', t('editProject'), 'editor', { kind: 'ghost' })}
-    </footer>
   </main>`
 }

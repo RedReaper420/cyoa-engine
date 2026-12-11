@@ -17,7 +17,7 @@ createServer(async (request, response) => {
   try {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
     const file = resolve(root, '.' + (path === '/' ? '/index.html' : path))
-    const type = types[extname(file)]
+    const type = path === '/package.json' ? 'application/json; charset=utf-8' : types[extname(file)]
     if (!file.startsWith(root.endsWith(sep) ? root : root + sep) || !type) {
       response.writeHead(404).end()
       return

@@ -114,7 +114,7 @@ function sceneForm(scene, path, state, t) {
 function sceneEditor(state, t) {
   const { project } = state
   const index = project.nodes.findIndex(scene => scene.id === state.scene)
-  const list = card(t('scenes'), `<div class="editor-list">
+  const list = card(`${t('scenes')} (${project.nodes.length})`, `<div class="editor-list">
     ${project.nodes.map(scene => `<button type="button" class="button ghost${scene.id === state.scene ? ' active' : ''}"
       data-action="select-scene" data-id="${escape(scene.id)}" ${scene.id === state.scene ? 'aria-current="true"' : ''}>
       ${icon('layers', 15)}<span>${escape(scene.title || t('scene'))}</span>
@@ -219,8 +219,8 @@ export function editor(state, t) {
     assets: () => assetEditor(state.project, t),
     variables: () => variableEditor(state.project, t),
   }
-  return `<main class="workspace">
-    <div class="heading editor-heading">
+  return `<main class="workspace editor-workspace" data-view="${state.view}">
+    <div class="editor-heading">
       <label><span class="kicker">${t('projectTitle')}</span>${input('title', state.project.title)}</label>
       ${button('play', t('play'), 'play', { kind: 'primary' })}
     </div>

@@ -1,3 +1,4 @@
+import manifest from '../package.json' with { type: 'json' }
 import { icon } from './icons.js'
 
 export function escape(value) {
@@ -30,8 +31,13 @@ export const input = (path, value, type = 'text', limits = '') => (
 )
 
 export function header(state, t) {
-  return `<header class="topbar"><div class="topbar-inner">
-    <div class="brand"><span class="brand-mark">${icon('brand', 22)}</span><span>CYOA <span>Engine</span></span></div>
+  const title = escape(state.project.title || t('untitled'))
+  return `<header class="topbar"><div class="topbar-inner${state.mode === 'play' ? ' with-story' : ''}">
+    <div class="brand"><span class="brand-mark">${icon('brand', 22)}</span>
+      <span class="brand-text"><span>CYOA <span class="brand-engine">Engine</span></span>
+        <span class="brand-version">v${escape(manifest.version)}</span></span>
+    </div>
+    ${state.mode === 'play' ? `<h1 class="story-title" title="${title}">${title}</h1>` : ''}
     <nav class="mode" aria-label="CYOA Engine">
       ${['play', 'editor'].map(mode => button(mode, t(mode), mode, { kind: 'ghost' + (state.mode === mode ? ' active' : ''), active: state.mode === mode })).join('')}
     </nav>
