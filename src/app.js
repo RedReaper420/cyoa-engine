@@ -15,7 +15,7 @@ const projectFile = document.querySelector('#project-file')
 const imageFiles = document.querySelector('#image-files')
 const status = document.querySelector('#status')
 const state = {
-  lang: 'en', mode: 'play', view: 'scenes', historyOpen: true, scene: '', folds: new Set(),
+  lang: 'en', mode: 'play', view: 'scenes', historyOpen: false, scene: '', folds: new Set(),
   project: null, run: null, modified: false,
 }
 const t = (key, values) => translate(state.lang, key, values)
@@ -41,7 +41,7 @@ async function saveSession() {
   saveTimer = undefined
   try {
     if (!storage) throw new Error('Storage unavailable')
-    const { folds, ...snapshot } = state
+    const { folds, historyOpen, ...snapshot } = state
     await storage.write(snapshot)
     storageStatus = 'saveState'
   } catch {
@@ -61,7 +61,8 @@ function render(focus = '', preserveScroll = true) {
   const editorPane = `.editor-workspace[data-view="${state.view}"]`
   const scrollPositions = new Map()
   if (preserveScroll) {
-    for (const selector of [editorPane, '.sidebar', '.history-list']) {
+    state.historyOpen = app.querySelector('#history')?.open ?? state.historyOpen
+    for (const selector of [editorPane, '.character-state', '.sidebar', '.history-list']) {
       scrollPositions.set(selector, app.querySelector(selector)?.scrollTop ?? 0)
     }
   }
@@ -103,7 +104,7 @@ function install(project, mode, modified) {
   state.scene = project.start
   state.folds.clear()
   state.run = null
-  state.historyOpen = true
+  state.historyOpen = false
   state.modified = modified
   if (mode === 'play') play()
   render('', false)
@@ -321,6 +322,11 @@ const actions = {
   'upload-images'() { imageFiles.click() },
 }
 
+document.addEventListener('click', event => {
+  const history = app.querySelector('#history[open]')
+  if (history && !history.contains(event.target)) history.open = false
+}, true)
+
 app.addEventListener('click', event => {
   const button = event.target.closest('button[data-action]')
   if (button && !button.disabled) void actions[button.dataset.action](button.dataset.id)
@@ -356,10 +362,6 @@ app.addEventListener('change', ({ target }) => {
 
 app.addEventListener('toggle', ({ target }) => {
   if (!target.isConnected) return
-  if (target.id === 'history' && target.open !== state.historyOpen) {
-    state.historyOpen = target.open
-    void saveSession()
-  }
   if (target.dataset.fold) {
     if (target.open) state.folds.add(target.dataset.fold)
     else state.folds.delete(target.dataset.fold)
@@ -368,7 +370,17 @@ app.addEventListener('toggle', ({ target }) => {
 
 document.addEventListener('keydown', event => {
   if (state.mode !== 'play' || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.repeat
-    || !/^[1-9]$/.test(event.key) || document.querySelector('dialog') || event.target.matches?.('input, textarea, select')) return
+    || document.querySelector('dialog')) return
+  if (event.key === 'Escape') {
+    const history = app.querySelector('#history[open]')
+    if (!history) return
+    event.preventDefault()
+    const restoreFocus = history.contains(document.activeElement)
+    history.open = false
+    if (restoreFocus) history.querySelector('summary').focus({ preventScroll: true })
+    return
+  }
+  if (!/^[1-9]$/.test(event.key) || event.target.matches?.('input, textarea, select')) return
   const choice = app.querySelector(`.choice[aria-keyshortcuts="${event.key}"]`)
   if (choice) {
     event.preventDefault()
@@ -431,7 +443,6 @@ async function init() {
       state.mode = previous.mode === 'editor' ? 'editor' : 'play'
       if (['scenes', 'graph', 'assets', 'variables'].includes(previous.view)) state.view = previous.view
       state.scene = project.nodes.some(scene => scene.id === previous.scene) ? previous.scene : project.start
-      state.historyOpen = previous.historyOpen !== false
       state.modified = previous.modified === true
       storageStatus = 'saveState'
       if (state.mode === 'play') play()

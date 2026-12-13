@@ -10,7 +10,6 @@ const paths = {
   down: '<path d="m6 9 6 6 6-6"/>',
   restart: '<path d="M3.5 10a8.6 8.6 0 1 1 1.8 7.6M3.5 4v6h6"/>',
   back: '<path d="m10 5-7 7 7 7m-7-7h17"/>',
-  state: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
   history: '<path d="M12 7v5l3 2M4 6v5h5m-5-.2a8.4 8.4 0 1 1 1 6.7"/>',
   layers: '<path d="m12 4 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
   diamond: '<path d="m12 4 8 8-8 8-8-8 8-8Z"/>',

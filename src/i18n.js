@@ -1,7 +1,7 @@
 const en = {
   play: 'Play', editor: 'Editor', newProject: 'New', open: 'Open', save: 'Export', language: 'Language',
   ending: 'End of this path', untitled: 'Untitled story', first: 'Opening scene', scene: 'Scene',
-  restart: 'Restart', storyScene: 'Current scene', choices: 'What do you do?', state: 'Character state',
+  restart: 'Restart', choices: 'What do you do?',
   stateEmpty: 'This story has no visible variables.', history: 'Story history', visited: '{count} visited',
   rewindHint: 'Select a visit to return to that moment.', startingPoint: 'Starting point', current: 'Current',
   noChoices: 'No actions are available from here.', endHint: 'Return to an earlier moment to explore another branch.',
@@ -40,7 +40,7 @@ const en = {
 const ru = {
   play: 'Игра', editor: 'Редактор', newProject: 'Новая', open: 'Открыть', save: 'Экспорт', language: 'Язык',
   ending: 'Конец ветки', untitled: 'История без названия', first: 'Начальная сцена', scene: 'Сцена',
-  restart: 'Начать заново', storyScene: 'Текущая сцена', choices: 'Что вы сделаете?', state: 'Состояние персонажа',
+  restart: 'Начать заново', choices: 'Что вы сделаете?',
   stateEmpty: 'В этой истории нет видимых переменных.', history: 'Дерево прохождения', visited: 'Посещений: {count}',
   rewindHint: 'Выберите посещение, чтобы вернуться к этому моменту.', startingPoint: 'Начало истории', current: 'Сейчас',
   noChoices: 'Здесь нет доступных действий.', endHint: 'Вернитесь к раннему моменту, чтобы пройти другую ветку.',

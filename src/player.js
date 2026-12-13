@@ -18,7 +18,7 @@ function sceneCard(scene, assets, variables, values, t) {
     ${scene.sprites.map(sprite => `<div class="sprite" style="left:${sprite.x}%;height:${sprite.size}%">
       <img class="fx-${sprite.effect} motion-${sprite.animation}" src="${escape(assets.get(sprite.asset).src)}" alt="">
     </div>`).join('')}
-    <span class="scene-chip">${icon('layers', 14)}${t('storyScene')}</span>
+    ${characterState(variables.filter(variable => variable.visible), values, t)}
     <div class="scene-copy">
       <h2 tabindex="-1" id="current-scene">${escape(scene.title || t('scene'))}</h2>
       <p>${escape(description(scene, variables, values, t) || t('sceneEmpty'))}</p>
@@ -45,8 +45,7 @@ function actions(choices, ending, visit, t) {
 
 function characterState(variables, values, t) {
   const variableIcons = { number: 'diamond', boolean: 'lantern', string: 'flag' }
-  return `<section class="panel" aria-labelledby="state-title">
-    <div class="panel-header">${icon('state')}<h2 id="state-title">${t('state')}</h2></div>
+  return `<section class="panel character-state" aria-label="${t('variables')}">
     ${variables.length ? `<ul class="variables">${variables.map(variable => {
       const value = values[variable.id]
       const glyph = variable.id === 'supplies' ? 'bag' : variableIcons[variable.type]
@@ -59,11 +58,12 @@ function characterState(variables, values, t) {
 }
 
 function history(run, scenes, open, t) {
-  return `<details class="panel history" id="history" ${open ? 'open' : ''}>
-    <summary class="panel-header">${icon('history')}<span class="panel-title">${t('history')}</span>
-      <span class="history-count">${t('visited', { count: run.visits.length })}</span><span class="chevron">${icon('down', 14)}</span>
+  return `<details class="history" id="history" ${open ? 'open' : ''}>
+    <summary class="button" aria-label="${t('history')}" title="${t('history')}">
+      ${icon('history')}<span class="history-title">${t('history')}</span><span class="chevron">${icon('down', 14)}</span>
     </summary>
-    <div class="history-body">
+    <div class="panel history-body">
+      <p>${t('visited', { count: run.visits.length })}</p>
       <p>${t('rewindHint')}</p>
       <ol class="history-list">
         ${historyRows(run).map(({ visit, depth }) => `<li style="--indent:${Math.min(depth, 9)}">
@@ -89,13 +89,10 @@ export function player(state, t) {
   const choices = scene.choices.filter(choice => matches(choice.conditions, visit.values))
   return `<main class="workspace player-workspace">
     <div class="player-layout">
-      <div class="story-column">
-        ${sceneCard(scene, assets, project.variables, visit.values, t)}
-        ${actions(choices, !scene.choices.length, visit, t)}
-      </div>
+      ${sceneCard(scene, assets, project.variables, visit.values, t)}
+      ${history(run, scenes, state.historyOpen, t)}
       <aside class="sidebar">
-        ${characterState(project.variables.filter(variable => variable.visible), visit.values, t)}
-        ${history(run, scenes, state.historyOpen, t)}
+        ${actions(choices, !scene.choices.length, visit, t)}
         ${visit.parent ? `<div class="sidebar-actions">${button('rewind', t('back'), 'back', { data: visit.parent, kind: 'ghost' })}</div>` : ''}
       </aside>
     </div>
