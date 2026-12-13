@@ -1,3 +1,4 @@
+import { refreshVariableIcons } from '../assets/variable-icons/catalog.js'
 import { fileAsDataURL, makeDemo } from './demo.js'
 import { editor } from './editor.js'
 import {
@@ -451,6 +452,7 @@ window.addEventListener('pagehide', () => { if (saveTimer) void saveSession() })
 bindVariableIconEditor(app, () => state.project, t, () => changed({ resetRun: false }))
 
 async function init() {
+  await refreshVariableIcons()
   try {
     storage = await openStorage()
     const previous = await storage.read()

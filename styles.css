@@ -34,6 +34,7 @@ button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p { margin: 0; }
 img { display: block; max-width: 100%; }
 svg { flex-shrink: 0; vertical-align: middle; }
+.variable-glyph { display: inline-block; flex: none; width: 1rem; height: 1rem; background: currentColor; mask: var(--icon-source) center / contain no-repeat; }
 .loading { padding: 2em; color: var(--muted); }
 
 .topbar { background: #191b16; border-bottom: 1px solid var(--line); }
@@ -183,9 +184,9 @@ option { background: var(--panel); color: var(--text); }
 .icon-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .38em; }
 .icon-options .button { min-width: 0; min-height: 3.9em; flex-direction: column; gap: .31em; padding: .34em; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 .icon-options .button span { max-width: 100%; }
-.icon-options .button > svg { color: var(--green); }
+.icon-options .button > :is(svg, .variable-glyph) { color: var(--green); }
 .icon-options .button[aria-pressed="true"] { color: var(--gold); border-color: #8d754c; background: var(--gold-surface); }
-.icon-options .button[aria-pressed="true"] > svg { color: inherit; }
+.icon-options .button[aria-pressed="true"] > :is(svg, .variable-glyph) { color: inherit; }
 .icon-options .button img { width: 2.65em; height: 2em; object-fit: contain; border-radius: .24em; }
 .builtin-options { padding-top: .69em; border-top: 1px solid var(--line); }
 .icon-text-panel .field { max-width: 18em; }

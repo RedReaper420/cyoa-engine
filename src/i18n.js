@@ -1,3 +1,5 @@
+import { variableIconLabel } from '../assets/variable-icons/catalog.js'
+
 const en = {
   play: 'Play', editor: 'Editor', newProject: 'New', open: 'Open', save: 'Export', language: 'Language',
   ending: 'End of this path', untitled: 'Untitled story', first: 'Opening scene', scene: 'Scene',
@@ -24,8 +26,6 @@ const en = {
   variableIcon: 'Icon', iconPreview: 'Preview', iconOptions: 'Icon options', iconBuiltins: 'Built-in icons',
   iconDefault: 'Default', iconNone: 'No icon', iconTextLabel: 'Symbol or short text',
   iconTextHint: 'Up to three characters, including emoji.', iconTextError: 'Shorten the text to three characters.',
-  glyph_bag: 'Backpack', glyph_heart: 'Heart', glyph_coins: 'Coins', glyph_key: 'Key',
-  glyph_flame: 'Flame', glyph_flag: 'Flag', glyph_diamond: 'Diamond', glyph_lantern: 'Lantern',
   number: 'Number', boolean: 'True / false', string: 'Text', value: 'Value', operation: 'Operation',
   eq: 'Equals', ne: 'Does not equal', gt: 'Greater than', gte: 'At least', lt: 'Less than', lte: 'At most', contains: 'Contains',
   set: 'Set to', subtract: 'Subtract', toggle: 'Toggle', append: 'Append',
@@ -68,8 +68,6 @@ const ru = {
   variableIcon: 'Иконка', iconPreview: 'Предпросмотр', iconOptions: 'Способы выбора иконки', iconBuiltins: 'Встроенные иконки',
   iconDefault: 'По умолчанию', iconNone: 'Без иконки', iconTextLabel: 'Символ или короткий текст',
   iconTextHint: 'До трёх символов, включая эмодзи.', iconTextError: 'Сократите текст до трёх символов.',
-  glyph_bag: 'Рюкзак', glyph_heart: 'Сердце', glyph_coins: 'Монеты', glyph_key: 'Ключ',
-  glyph_flame: 'Огонь', glyph_flag: 'Флаг', glyph_diamond: 'Ромб', glyph_lantern: 'Фонарь',
   number: 'Число', boolean: 'Да / нет', string: 'Текст', value: 'Значение', operation: 'Операция',
   eq: 'Равно', ne: 'Не равно', gt: 'Больше', gte: 'Не меньше', lt: 'Меньше', lte: 'Не больше', contains: 'Содержит',
   set: 'Установить', subtract: 'Вычесть', toggle: 'Переключить', append: 'Дополнить',
@@ -87,6 +85,7 @@ const ru = {
 }
 
 export function translate(language, key, values = {}) {
+  if (key.startsWith('glyph_')) return variableIconLabel(key.slice('glyph_'.length), language)
   const dictionary = language === 'ru' ? ru : en
   return (dictionary[key] ?? en[key] ?? key).replace(/\{(\w+)\}/g, (token, name) => values[name] ?? token)
 }

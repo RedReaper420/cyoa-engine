@@ -1,5 +1,6 @@
+import { variableIconFiles } from '../assets/variable-icons/catalog.js'
 import manifest from '../package.json' with { type: 'json' }
-import { icon } from './icons.js'
+import { icon, variableGlyph } from './icons.js'
 
 export function escape(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -22,8 +23,9 @@ export function variableContents(variable, value, asset, t) {
   } else if (setting?.kind === 'asset' && asset) {
     symbol = `<span class="variable-symbol"><img src="${escape(asset.src)}" alt=""></span>`
   } else if (setting?.kind !== 'none') {
-    const glyph = setting?.kind === 'builtin' ? setting.name : defaultVariableGlyph(variable)
-    symbol = `<span class="variable-symbol">${icon(glyph, 16)}</span>`
+    const glyph = setting?.kind === 'builtin' && variableIconFiles.has(setting.name) ? setting.name : defaultVariableGlyph(variable)
+    const drawing = variableGlyph(glyph)
+    if (drawing) symbol = `<span class="variable-symbol">${drawing}</span>`
   }
   return `${symbol}<span class="variable-name">${escape(variable.name || t('variable'))}</span>
     <span class="variable-value${value === false ? ' muted' : ''}">${escape(displayValue(value, t) || t('emptyValue'))}</span>`

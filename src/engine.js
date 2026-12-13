@@ -1,10 +1,10 @@
+import { isVariableIconName } from '../assets/variable-icons/catalog.js'
 import { bindSceneText, unlinkSceneVariable } from './scene-text.js'
 
 export const projectVersion = 2
 export const visualEffects = ['none', 'sepia', 'noir', 'cool', 'dark']
 export const animations = ['none', 'fade', 'float', 'slide']
 export const variableTypes = ['number', 'boolean', 'string']
-export const builtInVariableIcons = ['bag', 'heart', 'coins', 'key', 'flame', 'flag', 'diamond', 'lantern']
 export const comparisons = {
   number: ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'],
   boolean: ['eq', 'ne'],
@@ -69,7 +69,7 @@ function validVariableIcon(icon, assets) {
   if (icon === undefined) return true
   switch (icon?.kind) {
     case 'none': return true
-    case 'builtin': return builtInVariableIcons.includes(icon.name)
+    case 'builtin': return isVariableIconName(icon.name)
     case 'asset': return assets.has(icon.asset)
     case 'text': return typeof icon.text === 'string' && Boolean(variableIconText(icon.text))
     default: return false

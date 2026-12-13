@@ -1,14 +1,18 @@
-import { builtInVariableIcons, variableIconText } from './engine.js'
-import { icon } from './icons.js'
+import { refreshVariableIcons, variableIconFiles } from '../assets/variable-icons/catalog.js'
+import { variableIconText } from './engine.js'
+import { icon, variableGlyph } from './icons.js'
 import { defaultVariableGlyph, escape, variableContents } from './ui.js'
 
+const builtinPrefix = 'builtin:'
+
 function iconChoice(setting) {
-  return setting?.kind === 'builtin' ? setting.name : setting?.kind ?? 'default'
+  if (setting?.kind === 'builtin') return variableIconFiles.has(setting.name) ? builtinPrefix + setting.name : 'default'
+  return setting?.kind ?? 'default'
 }
 
 function iconLabel(setting, asset, t) {
   switch (setting?.kind) {
-    case 'builtin': return t(`glyph_${setting.name}`)
+    case 'builtin': return t(variableIconFiles.has(setting.name) ? `glyph_${setting.name}` : 'iconDefault')
     case 'asset': return asset?.name || t('asset')
     case 'text': return setting.text.trim()
     case 'none': return t('iconNone')
@@ -21,6 +25,21 @@ export function variablePreview(variable, assets, t) {
   return variableContents(variable, variable.initial, asset, t)
 }
 
+function iconOption(key, label, graphic, selected, panel = '') {
+  return `<button type="button" class="button" data-icon-choice="${escape(key)}"
+    aria-pressed="${key === selected}" ${panel ? `aria-controls="${panel}"` : ''}>
+    ${graphic}<span>${escape(label)}</span>
+  </button>`
+}
+
+function builtInOptions(selected, t) {
+  return [...variableIconFiles.keys()].map(name => (
+    iconOption(builtinPrefix + name, t(`glyph_${name}`), variableGlyph(name), selected)
+  )).join('')
+}
+
+const iconCatalog = t => JSON.stringify([...variableIconFiles].map(([name, file]) => [file, t(`glyph_${name}`)]))
+
 export function variableIconEditor(variable, index, state, t) {
   const settings = variable.icon
   const selected = iconChoice(settings)
@@ -28,10 +47,6 @@ export function variableIconEditor(variable, index, state, t) {
   const fold = `variables.${index}.icon`
   const textId = `variable-icon-text-${index}`
   const assetId = `variable-icon-asset-${index}`
-  const option = (key, label, glyph, panel = '') => `<button type="button" class="button" data-icon-choice="${key}"
-    aria-pressed="${key === selected}" ${panel ? `aria-controls="${panel}"` : ''}>
-    ${icon(glyph, 16)}<span>${escape(label)}</span>
-  </button>`
 
   return `<div class="variable-appearance">
     <div class="variable-preview">
@@ -45,10 +60,10 @@ export function variableIconEditor(variable, index, state, t) {
       </summary>
       <div class="mini-card-body">
         <div class="icon-options" role="group" aria-label="${t('iconOptions')}">
-          ${option('default', t('iconDefault'), defaultVariableGlyph(variable))}
-          ${option('asset', t('asset'), 'image', assetId)}
-          ${option('text', t('string'), 'text', textId)}
-          ${option('none', t('iconNone'), 'minus')}
+          ${iconOption('default', t('iconDefault'), variableGlyph(defaultVariableGlyph(variable)), selected)}
+          ${iconOption('asset', t('asset'), icon('image', 16), selected, assetId)}
+          ${iconOption('text', t('string'), icon('text', 16), selected, textId)}
+          ${iconOption('none', t('iconNone'), icon('minus', 16), selected)}
         </div>
         <div id="${assetId}" class="stack" data-icon-asset-panel ${selected === 'asset' ? '' : 'hidden'}>
           <p class="muted-copy">${t('assetTitle')}</p><div data-icon-assets></div>
@@ -61,8 +76,8 @@ export function variableIconEditor(variable, index, state, t) {
           </label>
           <p class="icon-text-error" id="${textId}-error" data-icon-text-error role="alert" hidden>${t('iconTextError')}</p>
         </div>
-        <div class="icon-options builtin-options" role="group" aria-label="${t('iconBuiltins')}">
-          ${builtInVariableIcons.map(glyph => option(glyph, t(`glyph_${glyph}`), glyph)).join('')}
+        <div class="icon-options builtin-options" role="group" aria-label="${t('iconBuiltins')}" data-icon-catalog="${escape(iconCatalog(t))}">
+          ${builtInOptions(selected, t)}
         </div>
       </div>
     </details>
@@ -94,11 +109,15 @@ function activateOption(picker, choice) {
 }
 
 export function bindVariableIconEditor(root, getProject, t, onChange) {
+  function showSelection(picker, variable, asset) {
+    picker.querySelector('[data-icon-selection]').textContent = iconLabel(variable.icon, asset, t)
+    picker.parentElement.querySelector('[data-variable-preview]').innerHTML = variableContents(variable, variable.initial, asset, t)
+  }
+
   function apply(picker, variable, setting, asset) {
     if (setting) variable.icon = setting
     else delete variable.icon
-    picker.querySelector('[data-icon-selection]').textContent = iconLabel(setting, asset, t)
-    picker.parentElement.querySelector('[data-variable-preview]').innerHTML = variableContents(variable, variable.initial, asset, t)
+    showSelection(picker, variable, asset)
     onChange()
   }
 
@@ -119,11 +138,12 @@ export function bindVariableIconEditor(root, getProject, t, onChange) {
       input.removeAttribute('aria-invalid')
       picker.querySelector('[data-icon-text-error]').hidden = true
       input.focus()
+    } else if (choice === 'default') {
+      if (variable.icon) apply(picker, variable)
     } else if (choice) {
       if (iconChoice(variable.icon) === choice) return
-      if (choice === 'default') apply(picker, variable)
-      else if (choice === 'none') apply(picker, variable, { kind: 'none' })
-      else apply(picker, variable, { kind: 'builtin', name: choice })
+      if (choice === 'none') apply(picker, variable, { kind: 'none' })
+      else apply(picker, variable, { kind: 'builtin', name: choice.slice(builtinPrefix.length) })
     } else {
       const asset = assets.find(item => item.id === button.dataset.iconAsset)
       if (!asset || (variable.icon?.kind === 'asset' && variable.icon.asset === asset.id)) return
@@ -149,13 +169,37 @@ export function bindVariableIconEditor(root, getProject, t, onChange) {
 
   root.addEventListener('input', handleText)
   root.addEventListener('compositionend', handleText)
-  root.addEventListener('toggle', ({ target }) => {
+  root.addEventListener('toggle', async ({ target }) => {
     if (!target.isConnected || !target.matches('[data-variable-icon]')) return
     if (!target.open) {
       target.querySelector('[data-icon-assets]').replaceChildren()
-    } else if (!target.querySelector('[data-icon-asset-panel]').hidden) {
+      return
+    }
+    if (!target.querySelector('[data-icon-asset-panel]').hidden) {
       const { variables, assets } = getProject()
       assetOptions(target, variables[target.dataset.variableIcon], assets, t)
+    }
+    await refreshVariableIcons()
+    if (!target.isConnected || !target.open) return
+
+    const { variables, assets } = getProject()
+    const variable = variables[target.dataset.variableIcon]
+    const grid = target.querySelector('.builtin-options')
+    const catalog = iconCatalog(t)
+    if (grid.dataset.iconCatalog === catalog) return
+    grid.dataset.iconCatalog = catalog
+    const focused = grid.contains(document.activeElement) ? document.activeElement.dataset.iconChoice : ''
+    const active = target.querySelector('[data-icon-choice][aria-pressed="true"]')?.dataset.iconChoice
+    const selected = active === 'asset' || active === 'text' ? active : iconChoice(variable.icon)
+    grid.innerHTML = builtInOptions(selected, t)
+    const defaultOption = target.querySelector('[data-icon-choice="default"]')
+    defaultOption.setAttribute('aria-pressed', String(selected === 'default'))
+    defaultOption.querySelector('.variable-glyph')?.remove()
+    defaultOption.insertAdjacentHTML('afterbegin', variableGlyph(defaultVariableGlyph(variable)))
+    showSelection(target, variable, assets.find(item => item.id === variable.icon?.asset))
+    if (focused) {
+      const button = [...grid.children].find(option => option.dataset.iconChoice === focused) ?? target.querySelector('summary')
+      button.focus({ preventScroll: true })
     }
   }, true)
 }
