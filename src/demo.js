@@ -1,8 +1,10 @@
+import { projectVersion } from './engine.js'
+
 const condition = (variable, op, value) => ({ id: variable + op, variable, op, value })
 const change = (variable, op, value) => ({ id: variable + op, variable, op, value })
 const choice = (id, label, target, effects = [], conditions = []) => ({ id, label, target, effects, conditions })
 const scene = (id, title, text, choices = [], effect = 'none', rules = []) => ({
-  id, title, text, background: 'forest', effect, sprites: [], choices, rules,
+  id, title, text: [text], background: 'forest', effect, sprites: [], choices, rules,
 })
 
 export function fileAsDataURL(file) {
@@ -32,7 +34,7 @@ export async function makeDemo() {
     ], 'cool')
   listening.sprites.push({ id: 'fox-at-the-trail', asset: 'fox', x: 78, size: 54, effect: 'cool', animation: 'fade' })
   return {
-    format: 'cyoa-engine', version: 1, title: 'The Hollow Trail', start: 'edge',
+    format: 'cyoa-engine', version: projectVersion, title: 'The Hollow Trail', start: 'edge',
     assets,
     variables: [
       { id: 'resolve', name: 'Resolve', type: 'number', initial: 3, visible: true },

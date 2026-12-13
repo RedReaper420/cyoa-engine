@@ -7,6 +7,7 @@ import {
 import { translate } from './i18n.js'
 import { icon } from './icons.js'
 import { player } from './player.js'
+import { bindSceneText, editSceneText } from './scene-text.js'
 import { openStorage } from './storage.js'
 import { escape, header } from './ui.js'
 
@@ -156,12 +157,18 @@ function property(path) {
   return index < 0 ? [state.project, path] : [get(path.slice(0, index)), path.slice(index + 1)]
 }
 
+function bindPendingSceneText() {
+  const { nodes, variables } = state.project
+  for (const scene of nodes) scene.text = bindSceneText(scene.text, variables)
+}
+
 function updateBinding(control) {
   const path = control.dataset.bind
   const [object, key] = property(path)
   const old = object[key]
   let value = control.value
-  if (control.type === 'checkbox') value = control.checked
+  if (key === 'text') value = editSceneText(old, value, state.project.variables, control.selectionEnd)
+  else if (control.type === 'checkbox') value = control.checked
   else if (typeof old === 'number') {
     if (!control.validity.valid || !Number.isFinite(control.valueAsNumber)) return false
     value = control.valueAsNumber
@@ -316,6 +323,7 @@ const actions = {
   'add-variable'() {
     const index = state.project.variables.length
     state.project.variables.push({ id: id(), name: t('newVariable'), type: 'number', initial: 0, visible: true })
+    bindPendingSceneText()
     changed()
     render(`[data-bind="variables.${index}.name"]`)
   },
@@ -346,6 +354,10 @@ app.addEventListener('change', ({ target }) => {
   } else if (target.dataset.bind) {
     const path = target.dataset.bind
     if (target.type === 'number' && (!target.validity.valid || !Number.isFinite(target.valueAsNumber))) target.value = get(path)
+    if (path.startsWith('variables.') && path.endsWith('.name')) {
+      bindPendingSceneText()
+      changed()
+    }
     if (/^nodes\.\d+\.title$/.test(path)) {
       const scene = state.project.nodes.find(item => item.id === state.scene)
       app.querySelector('.editor-list .active span').textContent = scene.title || t('scene')
@@ -447,6 +459,7 @@ async function init() {
       storageStatus = 'saveState'
       if (state.mode === 'play') play()
       render()
+      if (project !== previous.project) void saveSession()
       return
     }
   } catch {

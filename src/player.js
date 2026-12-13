@@ -1,18 +1,13 @@
 import { currentVisit, historyRows, matches } from './engine.js'
 import { icon } from './icons.js'
+import { formatSceneText } from './scene-text.js'
 import { button, escape } from './ui.js'
 
 const displayValue = (value, t) => typeof value === 'boolean' ? t(value ? 'on' : 'off') : String(value)
 
-function description(node, variables, values, t) {
-  const byName = new Map(variables.map(variable => [variable.name, values[variable.id]]))
-  return node.text.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (original, name) => (
-    byName.has(name.trim()) ? displayValue(byName.get(name.trim()), t) : original
-  ))
-}
-
 function sceneCard(scene, assets, variables, values, t) {
   const background = assets.get(scene.background)
+  const description = formatSceneText(scene.text, variable => displayValue(values[variable], t))
   return `<article class="panel scene-card">
     ${background ? `<img class="backdrop fx-${scene.effect}" src="${escape(background.src)}" alt="">` : ''}
     ${scene.sprites.map(sprite => `<div class="sprite" style="left:${sprite.x}%;height:${sprite.size}%">
@@ -21,7 +16,7 @@ function sceneCard(scene, assets, variables, values, t) {
     ${characterState(variables.filter(variable => variable.visible), values, t)}
     <div class="scene-copy">
       <h2 tabindex="-1" id="current-scene">${escape(scene.title || t('scene'))}</h2>
-      <p>${escape(description(scene, variables, values, t) || t('sceneEmpty'))}</p>
+      <p>${escape(description || t('sceneEmpty'))}</p>
     </div>
   </article>`
 }

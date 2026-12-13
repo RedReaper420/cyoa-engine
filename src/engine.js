@@ -1,3 +1,6 @@
+import { bindSceneText, unlinkSceneVariable } from './scene-text.js'
+
+export const projectVersion = 2
 export const visualEffects = ['none', 'sepia', 'noir', 'cool', 'dark']
 export const animations = ['none', 'fade', 'float', 'slide']
 export const variableTypes = ['number', 'boolean', 'string']
@@ -15,12 +18,12 @@ export const supportedImage = /^data:image\/(?:png|jpeg|webp|gif|avif);base64,[a
 export const id = () => crypto.randomUUID()
 export const initialValue = type => ({ number: 0, boolean: false, string: '' })[type]
 export const makeScene = title => ({
-  id: id(), title, text: '', background: '', effect: 'none', sprites: [], rules: [], choices: [],
+  id: id(), title, text: [], background: '', effect: 'none', sprites: [], rules: [], choices: [],
 })
 export const makeProject = (title, firstScene) => {
   const scene = makeScene(firstScene)
   return {
-    format: 'cyoa-engine', version: 1, title, start: scene.id, assets: [], variables: [], nodes: [scene],
+    format: 'cyoa-engine', version: projectVersion, title, start: scene.id, assets: [], variables: [], nodes: [scene],
   }
 }
 
@@ -50,7 +53,8 @@ function validateLogic(items, variables, kinds, location) {
 }
 
 export function validateProject(project) {
-  assert(project?.format === 'cyoa-engine' && project.version === 1, 'format/version')
+  assert(project?.format === 'cyoa-engine' && [1, projectVersion].includes(project.version), 'format/version')
+  const legacy = project.version === 1
   assert(typeof project.title === 'string', 'title')
 
   const assets = new Set()
@@ -70,7 +74,10 @@ export function validateProject(project) {
   const nodeIds = new Set(nodes.map(node => node.id))
   assert(nodeIds.has(project.start), 'start')
   for (const node of nodes) {
-    assert(typeof node.title === 'string' && typeof node.text === 'string', 'nodes')
+    assert(typeof node.title === 'string', 'nodes.title')
+    assert(legacy ? typeof node.text === 'string' : Array.isArray(node.text) && node.text.every(part => (
+      typeof part === 'string' || (part && typeof part === 'object' && variables.has(part.variable))
+    )), 'nodes.text')
     assert((node.background === '' || assets.has(node.background)) && visualEffects.includes(node.effect), 'background')
     for (const sprite of records(node.sprites, 'sprites')) {
       assert(assets.has(sprite.asset) && visualEffects.includes(sprite.effect) && animations.includes(sprite.animation), 'sprites')
@@ -87,7 +94,12 @@ export function validateProject(project) {
       validateLogic(choice.effects, variables, operations, 'choices.effects')
     }
   }
-  return project
+  if (!legacy) return project
+  return {
+    ...project,
+    version: projectVersion,
+    nodes: nodes.map(node => ({ ...node, text: bindSceneText([node.text], project.variables) })),
+  }
 }
 
 const compare = {
@@ -170,8 +182,11 @@ export function removeAsset(project, assetId) {
 }
 
 export function removeVariable(project, variableId) {
+  const variable = project.variables.find(item => item.id === variableId)
+  if (!variable) return
   project.variables = project.variables.filter(variable => variable.id !== variableId)
   for (const node of project.nodes) {
+    node.text = unlinkSceneVariable(node.text, variable)
     for (const item of [...node.rules, ...node.choices]) {
       item.conditions = item.conditions.filter(condition => condition.variable !== variableId)
       item.effects = item.effects.filter(effect => effect.variable !== variableId)

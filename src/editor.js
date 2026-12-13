@@ -1,5 +1,6 @@
 import { animations, comparisons, operations, variableTypes, visualEffects } from './engine.js'
 import { icon } from './icons.js'
+import { sceneTextForEditor } from './scene-text.js'
 import { button, escape, field, input, select } from './ui.js'
 
 const translated = (keys, t) => keys.map(key => [key, t(key)])
@@ -99,7 +100,7 @@ function sceneForm(scene, path, state, t) {
   return [
     card(t('scene'), body(`
       ${field(t('sceneTitle'), input(path + '.title', scene.title))}
-      ${field(t('description'), `<textarea data-bind="${path}.text">${escape(scene.text)}</textarea>`, t('descriptionHint'))}
+      ${field(t('description'), `<textarea data-bind="${path}.text">\n${escape(sceneTextForEditor(scene.text, project.variables))}</textarea>`, t('descriptionHint'))}
     `, 'stack'), `<div class="card-buttons">
       ${start ? `<span class="tag">${t('start')}</span>` : button('set-start', t('startScene'), 'flag', { data: scene.id })}
       ${project.nodes.length > 1 ? remove(scene.id, 'delete-scene', t) : ''}
