@@ -7,6 +7,28 @@ export function escape(value) {
   })[character])
 }
 
+export const displayValue = (value, t) => typeof value === 'boolean' ? t(value ? 'on' : 'off') : String(value)
+
+export function defaultVariableGlyph(variable) {
+  const icons = { number: 'diamond', boolean: 'lantern', string: 'flag' }
+  return variable.id === 'supplies' ? 'bag' : icons[variable.type]
+}
+
+export function variableContents(variable, value, asset, t) {
+  const setting = variable.icon
+  let symbol = ''
+  if (setting?.kind === 'text') {
+    symbol = `<span class="variable-symbol text-symbol" aria-hidden="true"><bdi>${escape(setting.text.trim())}</bdi></span>`
+  } else if (setting?.kind === 'asset' && asset) {
+    symbol = `<span class="variable-symbol"><img src="${escape(asset.src)}" alt=""></span>`
+  } else if (setting?.kind !== 'none') {
+    const glyph = setting?.kind === 'builtin' ? setting.name : defaultVariableGlyph(variable)
+    symbol = `<span class="variable-symbol">${icon(glyph, 16)}</span>`
+  }
+  return `${symbol}<span class="variable-name">${escape(variable.name || t('variable'))}</span>
+    <span class="variable-value${value === false ? ' muted' : ''}">${escape(displayValue(value, t) || t('emptyValue'))}</span>`
+}
+
 export function button(action, label, glyph, options = {}) {
   const { kind = '', title = label, data = '', disabled = false, active } = options
   const iconOnly = !label

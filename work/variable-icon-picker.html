@@ -1,0 +1,335 @@
+<div id="variable-icon-picker" class="viz-dotted-background">
+  <section class="variable-card" aria-label="Настройка переменной">
+    <div class="variable-heading">
+      <div><h2>Запасы</h2><p>Число</p></div>
+      <div class="preview">
+        <p>В игре</p>
+        <div class="preview-value" aria-live="polite" aria-atomic="true">
+          <span class="symbol" data-preview-icon><i data-lucide="diamond" aria-hidden="true"></i></span>
+          <span>Запасы</span><strong>2</strong><span class="accessible" data-preview-name>Иконка по умолчанию</span>
+        </div>
+      </div>
+    </div>
+    <details open>
+      <summary class="cursor-interaction">
+        <span>Иконка</span><span class="selection" data-selected>По умолчанию</span>
+        <i data-lucide="chevron-down" aria-hidden="true"></i>
+      </summary>
+      <div class="icon-options" role="group" aria-label="Способы выбора иконки">
+        <button class="cursor-interaction" type="button" data-icon="diamond" aria-pressed="true"><i data-lucide="diamond" aria-hidden="true"></i><span>По умолчанию</span></button>
+        <button class="cursor-interaction" type="button" data-icon="resource" aria-pressed="false" aria-controls="icon-resource-panel"><i data-lucide="image" aria-hidden="true"></i><span>Ресурс</span></button>
+        <button class="cursor-interaction" type="button" data-icon="text" aria-pressed="false" aria-controls="icon-text-panel"><i data-lucide="type" aria-hidden="true"></i><span>Текст</span></button>
+        <button class="cursor-interaction" type="button" data-icon="none" aria-pressed="false"><i data-lucide="minus" aria-hidden="true"></i><span>Без иконки</span></button>
+      </div>
+      <div class="option-panel" id="icon-resource-panel" hidden>
+        <p>Банк ресурсов</p>
+        <div class="resource-options" role="group" aria-label="Изображения из банка ресурсов">
+          <button class="cursor-interaction" type="button" data-resource="fox" aria-pressed="false"><img src="data:image/webp;base64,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" alt=""><span>Рыжая лиса</span></button>
+          <button class="cursor-interaction" type="button" data-resource="forest" aria-pressed="false"><img src="data:image/webp;base64,UklGRsYHAABXRUJQVlA4ILoHAAAwHQCdASpgAEAAPl0ij0SjoiEYCgaoOAXEoApd9aSuSY+c54O4k+/6WdwBzvem9b0HZgm4/ERyz/IYzfe/qBdx+LHeT8Z9QL2H5fr0VwdAcKx+7zUORfDYoJXhW3ia+1t5xfyIIkb4fbxb7l3Jxn4sdXlyfHIEZesj8Dwiabba2WFHk+GXnc510ZsZzkb6dUdcOEp53OLzFrLPbHJn2TtKXSSZ8563jKWNXTqE0N3gpqjx1OSaZhVCqoXT+ERSLfMFjvM9tK7I6IGMDSDKmnC+F0Pn/bCuOu/bz2g+UIrmXYA4sfL43Q7nJxGjaUQddLbvAAD+/l6DpXwGNdUTnjfB9nDEYa2SdGj13wYAzhYBUc82BTMCAv5GwNExarIC4NJJ+c/n7q7AVAmdQl4CcF/Qpgqg8PcxwgEMIlAy2dzqtWgy/Owmo0gQNF9qCxICKQ26m+VUQ642wDSNc5XtzGHS6Mn8KTX+iOwRte4K94h0Fd0aAgBJ5giSwWry6AzgbKplB6JXCnY+Ah5gXxEvy+KJihcTWBIBzD6C9RBgKlXxpTY2WsLWZfyd/VvulTrIlVwWTgWJ6JCN8gDG6DmWKvyG9YmqDrJtWN71o1iuBotpavST7ouSjQGIIyUYKwF0VVMWzb4SV87ptwgZzPTo07E9Gtkc3tETQqaSIVmTvlT950sTpgrWpKSLa4IZQQ9NDfKWhEudrP+rjr35oSv+N50WKG4LipxXHpXJrCRPjiNuKYTI/R3s8r+w/h0uEDxJZ/B1DTv/17kL+R5zhOGOOZX0U6o/nwMqMltmlxR5GG7KXtnuBDppIIkHHPKJMwTjvMlaEtATWKlniW9xoXt5VdBs52jcFcZgKlz+LC5VEHMkIehjDHTrXOK0nDcwTOKrKYtROn0B2QUAO+89V4XI83+lVh82Q9WC7VlV+t6XmADbt7xmvptdhLEjwx3TvgFSkiCbFKHh5GNguepdZyeppXlVLL8FpJ19vra97ndV5a2qSFuFzWPzrklP1FlIhVsRMIKjGXdjUMufvb7zGKa7PdXeLHo7EwDwswFG2YvEvicQSauiJb25AV9/qm+ZykI7y4J3y1Rmk2YeOf5vZ8ouzWgdUjyCgS+SkxuVekX4iB99eXlxXEaAwZM+A+UDc4wIbC748nbBWcll4olPz5u0//hQXBGjp3mdUrGx+vuK/RB0o87BeWoX2b9NvVTZZ2oJcB9/AsDldi0E5rjkw2cA+d3eeGcaulI5PulQ+L71WsPv2wENnGUQKlgmRiE/FPgD9Tjd79pv6jQSLCLxyvmGN7/m776O8eNA9Le3fm5wOJg5ZYt8iSA0SMF0olTzddc0e09th8EVQEnEgR/HTOY5pA1t3eE2jSsQrS9kCXL6YPhRbxMqHA25k/gEkzz3L40TFowtq/LILjXU0fLmgl8OD4x6t1bFhY+PbyUf3ZmC9vQx1Ljl6d0T0Yi3NeFI4vDLhc07OFRz57ziGbXh3iQiG6J008n573UGNiwmpTypk8QjEe/l6kI/qfzPoBfZsAOpuyZpywoklnkqT1ybRoEKcVJN9UpdRSX4L5ENrGv4rIBoyAL80MnfWtnrMFh8y2KdicxyW8z4D1Y9u/4Gr4tIKvo14QGijhzapp4biCAnY4na4Wn12U0TIoUD1uf0zOZrDspLKwYWf+LCIoE+ocw6p7nyHppxgnDsMm/8cPSQsXrzUHTBuiPpTK7OKsjRISvdgZ8CCESCeVovtv0tupfyAULb5YbXOmkPpDj+fQOxNQvKjeKls2RxGm7orDCAfVhh2pDA8b9wyEOgO9CiD5D4UBjmYszh2GjHz7gxN/W3uTfy8v8iRbKiSsClsO64wkPaV/LpaLH8z+vJJOUiX+fZccUTMbtcS/qDi61IQba0K/e7hC+GezutZEwm2Xo9Jt+I0Ga8qF1I7qJtmaBzcPwokSQw6cM946aIYaP+c4PjLn7KVlI9m7h2xt8cCeZSxwvU7CAh5YRvnTihrlmoVAqZYHRMk/VjP/b9OO+FodL116RiE11ZLKZnl20kWMSi6sTG/pKDywlt1jwbIhrmIMGyLAPk9r1J6BAcKrqo80Oq3knhOCzu4HycU4hAvHt64VnuUwPkvwhNkqWVwT4zliYtICYzjSPPvfxWLxPiq+Eem1inlUFGATORmeMNaCNIZvwWqVKW8qUcbBgYN7A2bXWlXdMUNDyYAOBGfuAGP/7rrnks1X+O/AXQWd6oFxhxrrQqixenT9GudpbzxKcAXui5HHxavMB+Sld6/ef6uWdaBg/rAkEQygmVOw2E1bEUf9Ef9LnZ0dVKkqJTr2FmazGdcyAV0jlZKrgn0lBqz/2RtBr2PhA5xNzwdkHtX/uVSTgNxC/QZXIXHyz1FREFzKVxSt/PBEQ+hi8xVMQCMVThc0vSer5S9D17B87Ct1JaeyW4PpBS3B+ij5eb7VL/JtEaY/KIfdT0G+HDtU7JrNGBQ4eELq/qNWb1ir+jGc6WwTBfC9zwZdTDgp+PvflYaEBnWZkEB4qr28b5UgMdkcD88vS88VmgLQkOA5hFWYVzZ6QDv4Zxm/rw070Jof91lakRM8JgjH/WGMN++QBvx5Tkc4/tFZx5VbMGm2q4SGDkCkNFW7JndXdPtNmQKAAA" alt=""><span>Утро в соснах</span></button>
+        </div>
+      </div>
+      <div class="option-panel" id="icon-text-panel" hidden>
+        <label for="variable-icon-text">Символ или короткий текст</label>
+        <input id="variable-icon-text" type="text" placeholder="Например, ✦ или HP" autocomplete="off" spellcheck="false" aria-describedby="variable-icon-text-hint variable-icon-text-error">
+        <p id="variable-icon-text-hint">До трёх символов, включая эмодзи</p>
+        <p id="variable-icon-text-error" role="alert" hidden>Сократите текст до трёх символов.</p>
+      </div>
+      <div class="icon-options built-in" role="group" aria-label="Стандартные иконки">
+        <button class="cursor-interaction" type="button" data-icon="backpack" aria-pressed="false"><i data-lucide="backpack" aria-hidden="true"></i><span>Рюкзак</span></button>
+        <button class="cursor-interaction" type="button" data-icon="heart" aria-pressed="false"><i data-lucide="heart" aria-hidden="true"></i><span>Сердце</span></button>
+        <button class="cursor-interaction" type="button" data-icon="coins" aria-pressed="false"><i data-lucide="coins" aria-hidden="true"></i><span>Монеты</span></button>
+        <button class="cursor-interaction" type="button" data-icon="key-round" aria-pressed="false"><i data-lucide="key-round" aria-hidden="true"></i><span>Ключ</span></button>
+        <button class="cursor-interaction" type="button" data-icon="flame" aria-pressed="false"><i data-lucide="flame" aria-hidden="true"></i><span>Огонь</span></button>
+        <button class="cursor-interaction" type="button" data-icon="flag" aria-pressed="false"><i data-lucide="flag" aria-hidden="true"></i><span>Флаг</span></button>
+      </div>
+    </details>
+  </section>
+</div>
+
+<style>
+  #variable-icon-picker {
+    color-scheme: dark;
+    --panel: #1b1e18;
+    --raised: #23261e;
+    --line: #3b4032;
+    --text: #ece9dc;
+    --muted: #b2b5a4;
+    --gold: #e4be7a;
+    --green: #bdc39e;
+    padding: clamp(12px, 5vw, 38px);
+    font: 400 14px/1.45 system-ui, sans-serif;
+    color: var(--text);
+  }
+  #variable-icon-picker .variable-card {
+    max-width: 560px;
+    box-sizing: border-box;
+    margin: auto;
+    padding: clamp(12px, 3vw, 20px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+  }
+  #variable-icon-picker .variable-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 24px;
+    margin-bottom: 16px;
+  }
+  #variable-icon-picker h2 { margin: 0; font: 400 24px/1.2 Georgia, serif; }
+  #variable-icon-picker p { margin: 0; color: var(--muted); font-size: 13px; }
+  #variable-icon-picker .preview { display: grid; gap: 4px; }
+  #variable-icon-picker .preview-value {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+  }
+  #variable-icon-picker .symbol {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    color: var(--green);
+    background: #2b2e23;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  #variable-icon-picker .symbol[hidden] { display: none; }
+  #variable-icon-picker .symbol.text-symbol {
+    box-sizing: border-box;
+    width: auto;
+    min-width: 28px;
+    padding-inline: 4px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  #variable-icon-picker .symbol img { width: 23px; height: 23px; object-fit: contain; }
+  #variable-icon-picker strong {
+    color: var(--gold);
+    background: #302a1d;
+    border: 1px solid #574c35;
+    border-radius: 5px;
+    padding: 0 8px;
+    font-weight: 500;
+  }
+  #variable-icon-picker summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 8px 10px;
+    color: var(--text);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    list-style: none;
+  }
+  #variable-icon-picker summary::-webkit-details-marker { display: none; }
+  #variable-icon-picker .selection { margin-inline-start: auto; color: var(--muted); }
+  #variable-icon-picker details[open] summary svg { transform: rotate(180deg); }
+  #variable-icon-picker .icon-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  #variable-icon-picker .built-in {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  #variable-icon-picker .option-panel { margin-top: 12px; }
+  #variable-icon-picker .option-panel[hidden] { display: none; }
+  #variable-icon-picker .option-panel label { display: block; margin-bottom: 4px; }
+  #variable-icon-picker .option-panel input {
+    box-sizing: border-box;
+    width: min(100%, 260px);
+    min-height: 44px;
+    padding: 8px 10px;
+    color: var(--text);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font: inherit;
+    font-size: 16px;
+  }
+  #variable-icon-picker #variable-icon-text-hint,
+  #variable-icon-picker #variable-icon-text-error { margin-top: 4px; }
+  #variable-icon-picker #variable-icon-text-error { color: #f2aba0; }
+  #variable-icon-picker .resource-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 4px;
+  }
+  #variable-icon-picker button img {
+    width: 34px;
+    height: 30px;
+    object-fit: contain;
+    border-radius: 4px;
+  }
+  #variable-icon-picker button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 6px 4px;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.25;
+    color: var(--text);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  #variable-icon-picker button svg { color: var(--green); }
+  #variable-icon-picker button[aria-pressed="true"] {
+    color: var(--gold);
+    background: #373020;
+    border-color: #8d754c;
+  }
+  #variable-icon-picker button[aria-pressed="true"] svg { color: inherit; }
+  #variable-icon-picker svg { width: 16px; height: 16px; flex: none; }
+  #variable-icon-picker .accessible {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (max-width: 540px) {
+    #variable-icon-picker .icon-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('variable-icon-picker');
+    const buttons = Array.from(root.querySelectorAll('button[data-icon]'));
+    const resources = Array.from(root.querySelectorAll('button[data-resource]'));
+    const resourceMode = buttons.find(button => button.dataset.icon === 'resource');
+    const textMode = buttons.find(button => button.dataset.icon === 'text');
+    const resourcePanel = root.querySelector('#icon-resource-panel');
+    const textPanel = root.querySelector('#icon-text-panel');
+    const textInput = root.querySelector('#variable-icon-text');
+    const textError = root.querySelector('#variable-icon-text-error');
+    const preview = root.querySelector('[data-preview-icon]');
+    const previewName = root.querySelector('[data-preview-name]');
+    const selected = root.querySelector('[data-selected]');
+    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    let chosenResource;
+
+    function activate(button) {
+      const choice = button.dataset.icon;
+      for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+      resourcePanel.hidden = choice !== 'resource';
+      textPanel.hidden = choice !== 'text';
+    }
+
+    function display(button, value) {
+      const choice = button.dataset.icon;
+      let name = button.querySelector('span').textContent;
+      if (choice === 'resource') name = value.querySelector('span').textContent;
+      if (choice === 'text') name = value;
+      selected.textContent = name;
+      preview.hidden = choice === 'none';
+      preview.classList.toggle('text-symbol', choice === 'text');
+      previewName.textContent = choice === 'none' ? name : `Иконка ${name}`;
+      if (preview.hidden) return;
+      if (choice === 'text') {
+        preview.textContent = value;
+        return;
+      }
+      if (choice === 'resource') {
+        preview.replaceChildren(value.querySelector('img').cloneNode());
+        return;
+      }
+      const symbol = document.createElement('i');
+      symbol.dataset.lucide = choice;
+      symbol.setAttribute('aria-hidden', 'true');
+      preview.replaceChildren(symbol);
+      globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+    }
+
+    function save(icon, privateContent = null) {
+      window.openai?.setWidgetState?.({ modelContent: { icon }, privateContent })?.catch(() => {});
+    }
+
+    function selectResource(button) {
+      chosenResource = button;
+      for (const option of resources) option.setAttribute('aria-pressed', String(option === button));
+      display(resourceMode, button);
+    }
+
+    function textValue() {
+      const value = textInput.value.trim();
+      const isTooLong = Array.from(segmenter.segment(value)).length > 3;
+      textError.hidden = !isTooLong;
+      textInput.setAttribute('aria-invalid', String(isTooLong));
+      return isTooLong ? '' : value;
+    }
+
+    function restore(snapshot) {
+      const button = buttons.find(option => option.dataset.icon === snapshot?.modelContent?.icon);
+      if (!button) return;
+      const { resource, text } = snapshot.privateContent ?? {};
+      if (button === resourceMode) {
+        const asset = resources.find(option => option.dataset.resource === resource);
+        if (!asset) return;
+        activate(button);
+        selectResource(asset);
+      } else if (button === textMode) {
+        if (typeof text !== 'string' || !text.trim() || Array.from(segmenter.segment(text.trim())).length > 3) return;
+        textInput.value = text;
+        activate(button);
+        display(button, textValue());
+      } else {
+        activate(button);
+        display(button);
+      }
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        activate(button);
+        if (button === resourceMode) {
+          if (chosenResource) {
+            selectResource(chosenResource);
+            save('resource', { resource: chosenResource.dataset.resource });
+          }
+        } else if (button === textMode) {
+          textInput.focus();
+          applyText();
+        } else {
+          display(button);
+          save(button.dataset.icon);
+        }
+      });
+    }
+    for (const button of resources) {
+      button.addEventListener('click', () => {
+        selectResource(button);
+        save('resource', { resource: button.dataset.resource });
+      });
+    }
+
+    function applyText() {
+      const value = textValue();
+      if (!value) return;
+      display(textMode, value);
+      save('text', { text: value });
+    }
+
+    textInput.addEventListener('input', event => {
+      if (!event.isComposing) applyText();
+    });
+    textInput.addEventListener('compositionend', applyText);
+    restore(window.openai?.widgetState);
+    window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState));
+  })();
+</script>

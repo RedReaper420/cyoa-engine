@@ -102,9 +102,13 @@ option { background: var(--panel); color: var(--text); }
 .choice-empty { color: var(--muted); font-size: .9em; margin-bottom: .69em; }
 .character-state { align-self: start; margin: var(--scene-inset) var(--scene-inset) 0; max-width: calc(100% - 2 * var(--scene-inset)); max-height: 50%; overflow: auto; background: #191d1699; border-color: #eeebcd45; }
 .variables { list-style: none; margin: 0; padding: .4em .65em; display: flex; flex-wrap: wrap; gap: .45em .9em; }
-.variable { max-width: 100%; display: grid; gap: .4em; grid-template-columns: 2.14em minmax(0, 1fr) auto; align-items: center; font-size: .875em; }
+.variable { max-width: 100%; display: grid; gap: .4em; grid-template-columns: minmax(0, 1fr) auto; align-items: center; font-size: .875em; }
+.variable:has(.variable-symbol) { grid-template-columns: auto minmax(0, 1fr) auto; }
 .variable-symbol, .variable-value { box-shadow: 0 .1em .35em #000a; }
 .variable-symbol { width: 2.14em; height: 2.14em; display: grid; place-items: center; background: #2b2e23; border: 1px solid #383d2d; border-radius: .5em; color: #bdc39e; }
+.variable-symbol img { width: 1.65em; height: 1.65em; object-fit: contain; }
+.variable-symbol.text-symbol { width: auto; min-width: 2.14em; max-width: 4.8em; display: flex; justify-content: center; padding-inline: .27em; overflow: hidden; font-weight: 600; white-space: nowrap; }
+.text-symbol bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .variable-name { overflow-wrap: anywhere; }
 .variable-value { min-width: 2.13em; max-width: 8.08em; padding: .08em .46em; text-align: center; overflow-wrap: anywhere; color: #f0d399; border: 1px solid #4d442e; background: #302a1d; border-radius: .38em; font-size: .94em; font-variant-numeric: tabular-nums; }
 .variable-value.muted { border-color: #383d2d; background: #292d22; color: var(--muted); }
@@ -171,6 +175,21 @@ option { background: var(--panel); color: var(--text); }
 .mini-card[open] > summary > svg { transform: rotate(90deg); }
 .mini-card-body { display: grid; gap: .69em; padding: .75em; }
 .row-with-delete { display: grid; grid-template-columns: minmax(0,1fr) 2.38em; gap: .56em; align-items: end; }
+.variable-appearance { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8em, 11em); gap: .75em; align-items: start; }
+.variable-preview { grid-column: 2; grid-row: 1; display: grid; gap: .2em; }
+.variable-preview .variable { justify-self: start; }
+.variable-icon-picker { grid-column: 1; grid-row: 1; }
+.icon-selection { margin-inline-start: auto; color: var(--muted); text-align: end; min-width: 0; }
+.icon-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .38em; }
+.icon-options .button { min-width: 0; min-height: 3.9em; flex-direction: column; gap: .31em; padding: .34em; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+.icon-options .button span { max-width: 100%; }
+.icon-options .button > svg { color: var(--green); }
+.icon-options .button[aria-pressed="true"] { color: var(--gold); border-color: #8d754c; background: var(--gold-surface); }
+.icon-options .button[aria-pressed="true"] > svg { color: inherit; }
+.icon-options .button img { width: 2.65em; height: 2em; object-fit: contain; border-radius: .24em; }
+.builtin-options { padding-top: .69em; border-top: 1px solid var(--line); }
+.icon-text-panel .field { max-width: 18em; }
+.icon-text-error { margin-top: .25em; color: #f2aba0; font-size: .8em; }
 .logic-block { background: #191c16; padding: .63em; border: 1px solid var(--line); border-radius: .5em; }
 .logic-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .37em; align-items: center; font-size: .84em; }
 .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(14.38em, 100%), 1fr)); gap: .75em; }
@@ -208,6 +227,13 @@ dialog form { display: flex; flex-wrap: wrap; justify-content: end; gap: .44em; 
   .workspace { width: calc(100% - 1.5em); }
   .editor-grid { grid-template-columns: minmax(0, 1fr); }
   .editor-list { max-height: 13.13em; overflow: auto; }
+}
+@media (max-width: 42em) {
+  .variable-appearance { grid-template-columns: minmax(0, 1fr); }
+  .variable-preview, .variable-icon-picker { grid-area: auto; }
+}
+@media (max-width: 33.75em) {
+  .icon-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (width < 37.5em), (max-width: 46.25em) and (height > 32.5em) {
   .player-layout { --scene-inset: .65em; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: .56em; }

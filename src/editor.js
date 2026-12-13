@@ -2,6 +2,7 @@ import { animations, comparisons, operations, variableTypes, visualEffects } fro
 import { icon } from './icons.js'
 import { sceneTextForEditor } from './scene-text.js'
 import { button, escape, field, input, select } from './ui.js'
+import { variableIconEditor } from './variable-icon-editor.js'
 
 const translated = (keys, t) => keys.map(key => [key, t(key)])
 const named = (items, fallback) => items.map(item => [item.id, item.name || item.title || fallback])
@@ -138,15 +139,19 @@ function assetEditor(project, t) {
   `, 'stack'), button('upload-images', t('upload'), 'plus'))
 }
 
-function variableEditor(project, t) {
+function variableEditor(state, t) {
+  const { project } = state
   return card(t('variableTitle'), body(project.variables.length ? project.variables.map((variable, index) => {
     const base = 'variables.' + index
-    return `<div class="mini-card mini-card-body row-with-delete"><div class="fields">
-      ${field(t('name'), input(base + '.name', variable.name))}
-      ${field(t('type'), select(base + '.type', variable.type, translated(variableTypes, t)))}
-      ${field(t('initial'), valueInput(base + '.initial', variable.initial, variable.type, t))}
-      <label class="checkbox"><input type="checkbox" data-bind="${base}.visible" ${variable.visible ? 'checked' : ''}>${t('visible')}</label>
-    </div>${remove(variable.id, 'delete-variable', t)}</div>`
+    return `<div class="mini-card mini-card-body variable-card">
+      <div class="row-with-delete"><div class="fields">
+        ${field(t('name'), input(base + '.name', variable.name))}
+        ${field(t('type'), select(base + '.type', variable.type, translated(variableTypes, t)))}
+        ${field(t('initial'), valueInput(base + '.initial', variable.initial, variable.type, t))}
+        <label class="checkbox"><input type="checkbox" data-bind="${base}.visible" ${variable.visible ? 'checked' : ''}>${t('visible')}</label>
+      </div>${remove(variable.id, 'delete-variable', t)}</div>
+      ${variableIconEditor(variable, index, state, t)}
+    </div>`
   }).join('') : `<p class="muted-copy">${t('variablesEmpty')}</p>`, 'stack'), button('add-variable', t('addVariable'), 'plus'))
 }
 
@@ -221,7 +226,7 @@ export function editor(state, t) {
     scenes: () => sceneEditor(state, t),
     graph: () => graphEditor(state.project, t),
     assets: () => assetEditor(state.project, t),
-    variables: () => variableEditor(state.project, t),
+    variables: () => variableEditor(state, t),
   }
   return `<main class="workspace editor-workspace" data-view="${state.view}">
     <div class="editor-heading">

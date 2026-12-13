@@ -1,9 +1,7 @@
 import { currentVisit, historyRows, matches } from './engine.js'
 import { icon } from './icons.js'
 import { formatSceneText } from './scene-text.js'
-import { button, escape } from './ui.js'
-
-const displayValue = (value, t) => typeof value === 'boolean' ? t(value ? 'on' : 'off') : String(value)
+import { button, displayValue, escape, variableContents } from './ui.js'
 
 function sceneCard(scene, assets, variables, values, t) {
   const background = assets.get(scene.background)
@@ -13,7 +11,7 @@ function sceneCard(scene, assets, variables, values, t) {
     ${scene.sprites.map(sprite => `<div class="sprite" style="left:${sprite.x}%;height:${sprite.size}%">
       <img class="fx-${sprite.effect} motion-${sprite.animation}" src="${escape(assets.get(sprite.asset).src)}" alt="">
     </div>`).join('')}
-    ${characterState(variables.filter(variable => variable.visible), values, t)}
+    ${characterState(variables.filter(variable => variable.visible), values, assets, t)}
     <div class="scene-copy">
       <h2 tabindex="-1" id="current-scene">${escape(scene.title || t('scene'))}</h2>
       <p>${escape(description || t('sceneEmpty'))}</p>
@@ -38,17 +36,11 @@ function actions(choices, ending, visit, t) {
   </section>`
 }
 
-function characterState(variables, values, t) {
-  const variableIcons = { number: 'diamond', boolean: 'lantern', string: 'flag' }
+function characterState(variables, values, assets, t) {
   return `<section class="panel character-state" aria-label="${t('variables')}">
-    ${variables.length ? `<ul class="variables">${variables.map(variable => {
-      const value = values[variable.id]
-      const glyph = variable.id === 'supplies' ? 'bag' : variableIcons[variable.type]
-      return `<li class="variable"><span class="variable-symbol">${icon(glyph, 16)}</span>
-        <span class="variable-name">${escape(variable.name || t('variable'))}</span>
-        <span class="variable-value${value === false ? ' muted' : ''}">${escape(displayValue(value, t) || t('emptyValue'))}</span>
-      </li>`
-    }).join('')}</ul>` : `<p class="panel-note">${t('stateEmpty')}</p>`}
+    ${variables.length ? `<ul class="variables">${variables.map(variable => `<li class="variable">
+      ${variableContents(variable, values[variable.id], assets.get(variable.icon?.asset), t)}
+    </li>`).join('')}</ul>` : `<p class="panel-note">${t('stateEmpty')}</p>`}
   </section>`
 }
 

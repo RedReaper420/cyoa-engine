@@ -4,6 +4,7 @@ export const projectVersion = 2
 export const visualEffects = ['none', 'sepia', 'noir', 'cool', 'dark']
 export const animations = ['none', 'fade', 'float', 'slide']
 export const variableTypes = ['number', 'boolean', 'string']
+export const builtInVariableIcons = ['bag', 'heart', 'coins', 'key', 'flame', 'flag', 'diamond', 'lantern']
 export const comparisons = {
   number: ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'],
   boolean: ['eq', 'ne'],
@@ -14,9 +15,21 @@ export const operations = {
   boolean: ['set', 'toggle'],
   string: ['set', 'append'],
 }
-export const supportedImage = /^data:image\/(?:png|jpeg|webp|gif|avif);base64,[a-z0-9+/]+={0,2}$/i
+// Asset URLs are rendered as image sources, including SVG.
+export const supportedImage = /^data:image\/(?:png|jpeg|webp|gif|avif|svg\+xml);base64,[a-z0-9+/]+={0,2}$/i
 export const id = () => crypto.randomUUID()
 export const initialValue = type => ({ number: 0, boolean: false, string: '' })[type]
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+export function variableIconText(value) {
+  const text = value.trim()
+  let count = 0
+  for (const _ of graphemes.segment(text)) {
+    if (++count > 3) return ''
+  }
+  return text
+}
+
 export const makeScene = title => ({
   id: id(), title, text: [], background: '', effect: 'none', sprites: [], rules: [], choices: [],
 })
@@ -52,6 +65,17 @@ function validateLogic(items, variables, kinds, location) {
   }
 }
 
+function validVariableIcon(icon, assets) {
+  if (icon === undefined) return true
+  switch (icon?.kind) {
+    case 'none': return true
+    case 'builtin': return builtInVariableIcons.includes(icon.name)
+    case 'asset': return assets.has(icon.asset)
+    case 'text': return typeof icon.text === 'string' && Boolean(variableIconText(icon.text))
+    default: return false
+  }
+}
+
 export function validateProject(project) {
   assert(project?.format === 'cyoa-engine' && [1, projectVersion].includes(project.version), 'format/version')
   const legacy = project.version === 1
@@ -67,6 +91,7 @@ export function validateProject(project) {
   for (const variable of records(project.variables, 'variables')) {
     assert(typeof variable.name === 'string' && variableTypes.includes(variable.type)
       && typed(variable.initial, variable.type) && typeof variable.visible === 'boolean', 'variables')
+    assert(validVariableIcon(variable.icon, assets), 'variables.icon')
     variables.set(variable.id, variable)
   }
 
@@ -175,6 +200,9 @@ export function removeScene(project, sceneId) {
 
 export function removeAsset(project, assetId) {
   project.assets = project.assets.filter(asset => asset.id !== assetId)
+  for (const variable of project.variables) {
+    if (variable.icon?.kind === 'asset' && variable.icon.asset === assetId) delete variable.icon
+  }
   for (const node of project.nodes) {
     if (node.background === assetId) node.background = ''
     node.sprites = node.sprites.filter(sprite => sprite.asset !== assetId)

@@ -10,6 +10,7 @@ import { player } from './player.js'
 import { bindSceneText, editSceneText } from './scene-text.js'
 import { openStorage } from './storage.js'
 import { escape, header } from './ui.js'
+import { bindVariableIconEditor, variablePreview } from './variable-icon-editor.js'
 
 const app = document.querySelector('#app')
 const projectFile = document.querySelector('#project-file')
@@ -51,9 +52,9 @@ async function saveSession() {
   showSaveStatus()
 }
 
-function changed() {
+function changed({ resetRun = true } = {}) {
   state.modified = true
-  state.run = null
+  if (resetRun) state.run = null
   clearTimeout(saveTimer)
   saveTimer = setTimeout(saveSession, 200)
 }
@@ -194,6 +195,8 @@ function updateBinding(control) {
       }
     }
   }
+  const preview = control.closest('.variable-card')?.querySelector('[data-variable-preview]')
+  if (preview) preview.innerHTML = variablePreview(object, state.project.assets, t)
   changed()
   return true
 }
@@ -422,7 +425,9 @@ imageFiles.addEventListener('change', async () => {
   imageFiles.value = ''
   const project = state.project
   const results = await Promise.allSettled(files.map(async file => {
-    const src = await fileAsDataURL(file)
+    const imageFile = /\.svg$/i.test(file.name) && file.type !== 'image/svg+xml'
+      ? file.slice(0, file.size, 'image/svg+xml') : file
+    const src = await fileAsDataURL(imageFile)
     if (!supportedImage.test(src)) throw new Error('Image format')
     const image = new Image()
     image.src = src
@@ -442,6 +447,8 @@ imageFiles.addEventListener('change', async () => {
 })
 
 window.addEventListener('pagehide', () => { if (saveTimer) void saveSession() })
+
+bindVariableIconEditor(app, () => state.project, t, () => changed({ resetRun: false }))
 
 async function init() {
   try {
